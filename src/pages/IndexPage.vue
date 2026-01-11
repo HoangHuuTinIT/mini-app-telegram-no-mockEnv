@@ -213,14 +213,19 @@ const checkBiometric = () => {
 const authenticateBiometric = () => {
   biometricResult.value = '⏳ Đang chờ xác thực...';
 
-  // Setup callback to receive result
-  window.onBiometricResult = (success: boolean, token: string) => {
+  // Listen for biometric result via CustomEvent (from mockEnv.ts)
+  const handleBiometricResult = (e: Event) => {
+    const customEvent = e as CustomEvent;
+    const { success, token } = customEvent.detail || {};
     if (success) {
       biometricResult.value = `✅ Xác thực thành công! Token: ${token.substring(0, 20)}...`;
     } else {
       biometricResult.value = '❌ Xác thực thất bại';
     }
+    // Remove listener after handling
+    window.removeEventListener('biometric_result', handleBiometricResult);
   };
+  window.addEventListener('biometric_result', handleBiometricResult);
 
   if (window.Android && window.Android.biometricAuthenticate) {
     window.Android.biometricAuthenticate('Xác thực để truy cập tính năng bảo mật');
@@ -228,6 +233,7 @@ const authenticateBiometric = () => {
     // Simulate for browser
     setTimeout(() => {
       biometricResult.value = '✅ (Mock) Xác thực thành công!';
+      window.removeEventListener('biometric_result', handleBiometricResult);
     }, 1000);
   }
 };

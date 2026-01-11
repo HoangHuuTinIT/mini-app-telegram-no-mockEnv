@@ -27,6 +27,15 @@ export async function init(options: {
   setDebug(options.debug);
   initSDK();
 
+  // Debug: Show launch params
+  console.log('SDK initialized successfully');
+  try {
+    const lp = retrieveLaunchParams();
+    console.log('Launch params:', JSON.stringify(lp, null, 2));
+  } catch (e) {
+    console.error('Failed to retrieve launch params:', e);
+  }
+
   // Add Eruda if needed.
   if (options.eruda) {
     import('eruda').then(({ default: eruda }) => {
@@ -64,21 +73,29 @@ export async function init(options: {
   }
 
   // Mount all components used in the project.
-  backButton.mount.ifAvailable();
-  mainButton.mount.ifAvailable();
-  settingsButton.mount.ifAvailable();
-  closingBehavior.mount.ifAvailable();
-  initData.restore();
+  try {
+    backButton.mount.ifAvailable();
+    mainButton.mount.ifAvailable();
+    settingsButton.mount.ifAvailable();
+    closingBehavior.mount.ifAvailable();
+    initData.restore();
 
-  if (miniApp.mount.isAvailable()) {
-    themeParams.mount();
-    miniApp.mount();
-    themeParams.bindCssVars();
+    if (miniApp.mount.isAvailable()) {
+      themeParams.mount();
+      miniApp.mount();
+      themeParams.bindCssVars();
+    }
+    console.log('SDK components mounted successfully');
+  } catch (e) {
+    console.error('Failed to mount SDK components:', e);
   }
 
   if (viewport.mount.isAvailable()) {
-    viewport.mount().then(() => {
+    try {
+      await viewport.mount();
       viewport.bindCssVars();
-    });
+    } catch (e) {
+      console.error('Failed to mount viewport:', e);
+    }
   }
 }
